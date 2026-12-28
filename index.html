@@ -3,232 +3,637 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Time Picker</title>
+
 <style>
 :root {
-    --bg:#ffffff; --text:#111111; --muted:#888888;
-    --panel:#f1f1f3; --blue:#2860a8; --blue-bg:#e7effc;
-    --clock-bg:#e2e5ed; --shadow:#00000012; --modal:#ffffff;
-    --app-height:100dvh;
+    --bg:#ffffff;
+    --text:#111111;
+    --muted:#888888;
+    --panel:#f1f1f3;
+    --blue:#2860a8;
+    --blue-bg:#e7effc;
+    --clock-bg:#e2e5ed;
+    --shadow:#00000012;
+    --modal:#ffffff;
 }
+
 body.dark {
-    --bg:#101116; --text:#f4f4f5; --muted:#92939c;
-    --panel:#22242d; --blue:#78aaff; --blue-bg:#202f49;
-    --clock-bg:#252a36; --shadow:#00000045; --modal:#1b1d25;
+    --bg:#101116;
+    --text:#f4f4f5;
+    --muted:#92939c;
+    --panel:#22242d;
+    --blue:#78aaff;
+    --blue-bg:#202f49;
+    --clock-bg:#252a36;
+    --shadow:#00000045;
+    --modal:#1b1d25;
 }
-* {margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html {width:100%;min-height:100%;background:var(--bg);overscroll-behavior:none}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
 body {
-    width:100%;min-height:100vh;min-height:var(--app-height);
-    overflow-x:hidden;background:var(--bg);color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-    display:flex;justify-content:center;transition:background .25s ease,color .25s ease;
-    overscroll-behavior-y:none;
+    min-height:100vh;
+    min-height:100dvh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+    display:flex;
+    justify-content:center;
+    transition:background .3s ease,color .3s ease;
 }
-button,input {font:inherit}
-button {cursor:pointer;touch-action:manipulation}
-button:focus-visible,input:focus-visible {outline:2px solid var(--blue);outline-offset:3px}
+
+button {
+    font-family:inherit;
+    cursor:pointer;
+}
+
 .app {
-    width:100%;max-width:500px;min-height:100vh;min-height:var(--app-height);
-    padding:max(24px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom));
-    display:flex;flex-direction:column;align-items:center;
+    width:100%;
+    max-width:500px;
+    min-height:100vh;
+    min-height:100dvh;
+    padding:30px 22px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
 }
-.header {width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.header h1 {font-size:26px;font-weight:700}
+
+.header {
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+}
+
+.header h1 {font-size:26px;}
+
 .settings-open {
-    width:45px;height:45px;border:0;border-radius:15px;
-    background:var(--panel);color:var(--text);font-size:22px;
-    transition:transform .2s ease,background .25s ease;
+    width:45px;
+    height:45px;
+    border:0;
+    border-radius:15px;
+    background:var(--panel);
+    color:var(--text);
+    font-size:22px;
+    transition:transform .3s ease,background .3s ease;
 }
-.settings-open:active {transform:rotate(35deg) scale(.94)}
-.subtitle {color:var(--muted);font-size:14px;margin-bottom:28px}
-.tabs {display:flex;width:100%;background:var(--panel);padding:5px;border-radius:18px;margin-bottom:30px}
+
+.settings-open:active {
+    transform:rotate(45deg) scale(.9);
+}
+
+.subtitle {
+    color:var(--muted);
+    font-size:14px;
+    margin-bottom:28px;
+}
+
+.tabs {
+    display:flex;
+    width:100%;
+    background:var(--panel);
+    padding:5px;
+    border-radius:18px;
+    margin-bottom:30px;
+}
+
 .tabs button {
-    flex:1;min-height:46px;border:0;background:transparent;padding:12px 5px;
-    border-radius:14px;font-size:15px;color:var(--muted);
-    transition:background .2s ease,color .2s ease,box-shadow .2s ease;
+    flex:1;
+    border:0;
+    background:transparent;
+    padding:14px 5px;
+    border-radius:14px;
+    font-size:15px;
+    color:var(--muted);
+    transition:background .25s ease,color .25s ease,box-shadow .25s ease;
 }
-.tabs button.active {background:var(--bg);color:var(--text);box-shadow:0 2px 8px var(--shadow)}
-.picker {width:100%;display:none;align-items:center;justify-content:center}
-.picker.active {display:flex;animation:pickerAppear .22s ease both}
-@keyframes pickerAppear {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.wheels {display:flex;justify-content:center;gap:clamp(14px,6vw,25px);width:100%}
-.wheel-wrap {position:relative;width:min(120px,calc((100vw - 80px)/2))}
+
+.tabs button.active {
+    background:var(--bg);
+    color:var(--text);
+    box-shadow:0 2px 8px var(--shadow);
+}
+
+.picker {
+    width:100%;
+    display:none;
+    align-items:center;
+    justify-content:center;
+}
+
+.picker.active {
+    display:flex;
+    animation:pickerAppear .3s ease;
+}
+
+@keyframes pickerAppear {
+    from {opacity:0;transform:translateY(7px);}
+    to {opacity:1;transform:translateY(0);}
+}
+
+/* КОЛЁСИКИ */
+
+.wheels {
+    display:flex;
+    justify-content:center;
+    gap:25px;
+    width:100%;
+}
+
+.wheel-wrap {
+    position:relative;
+    width:120px;
+}
+
 .wheel {
-    width:100%;height:245px;overflow-y:auto;overflow-x:hidden;
-    scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;
-    -webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:auto;contain:strict;
+    width:120px;
+    height:245px;
+    overflow-y:auto;
+    scroll-snap-type:y mandatory;
+    scrollbar-width:none;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+    scroll-behavior:auto;
+    contain:layout paint;
 }
-.wheel::-webkit-scrollbar {display:none}
-.wheel-inner {padding:100px 0}
+
+.wheel::-webkit-scrollbar {display:none;}
+
+.wheel-inner {
+    padding:100px 0;
+}
+
 .wheel-item {
-    height:45px;min-height:45px;display:flex;align-items:center;justify-content:center;
-    scroll-snap-align:center;scroll-snap-stop:normal;font-size:29px;color:var(--muted);
-    user-select:none;-webkit-user-select:none;transform:scale(.94);opacity:.65;
-    transition:color .14s ease,transform .14s ease,opacity .14s ease;
-    will-change:transform,opacity;
+    height:45px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    scroll-snap-align:center;
+    scroll-snap-stop:normal;
+    font-size:29px;
+    color:var(--muted);
+    user-select:none;
+    transform:scale(.94);
+    opacity:.65;
+    transition:
+        color .18s ease,
+        transform .18s ease,
+        opacity .18s ease;
+    will-change:transform;
 }
-.wheel-item.selected {color:var(--text);transform:scale(1.1);opacity:1}
+
+.wheel-item.selected {
+    color:var(--text);
+    transform:scale(1.12);
+    opacity:1;
+}
+
 .wheel-highlight {
-    position:absolute;top:100px;left:0;right:0;height:45px;
-    background:var(--panel);border-radius:30px;pointer-events:none;z-index:-1;
+    position:absolute;
+    top:100px;
+    left:0;
+    right:0;
+    height:45px;
+    background:var(--panel);
+    border-radius:30px;
+    pointer-events:none;
+    z-index:-1;
+    transition:background .3s ease;
 }
-.wheel-label {text-align:center;color:var(--muted);margin-top:20px;font-size:14px}
-.clock-panel {width:100%;display:flex;flex-direction:column;align-items:center}
-.clock-switch {display:flex;gap:10px;margin-bottom:22px}
+
+.wheel-label {
+    text-align:center;
+    color:var(--muted);
+    margin-top:20px;
+    font-size:14px;
+}
+
+/* ЦИФЕРБЛАТ */
+
+.clock-panel {
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.clock-switch {
+    display:flex;
+    gap:10px;
+    margin-bottom:22px;
+}
+
 .clock-switch button {
-    border:0;background:var(--panel);color:var(--muted);border-radius:30px;
-    padding:12px 25px;min-height:43px;font-size:15px;
-    transition:background .2s ease,color .2s ease,transform .15s ease;
+    border:none;
+    background:var(--panel);
+    color:var(--muted);
+    border-radius:30px;
+    padding:12px 25px;
+    font-size:15px;
+    transition:background .25s ease,color .25s ease,transform .2s ease;
 }
-.clock-switch button:active {transform:scale(.96)}
-.clock-switch button.active {background:var(--blue);color:#fff}
+
+.clock-switch button:active {
+    transform:scale(.94);
+}
+
+.clock-switch button.active {
+    background:var(--blue);
+    color:white;
+}
+
 .digital-time {
-    display:flex;align-items:center;gap:8px;font-size:46px;font-weight:600;
-    margin-bottom:25px;letter-spacing:2px;font-variant-numeric:tabular-nums;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:46px;
+    font-weight:600;
+    margin-bottom:25px;
+    letter-spacing:2px;
 }
+
 .digital-time button {
-    border:0;background:transparent;font:inherit;color:var(--muted);
-    padding:3px;border-radius:10px;transition:color .2s ease,background .2s ease,transform .15s ease;
+    border:0;
+    background:transparent;
+    font:inherit;
+    color:var(--muted);
+    padding:3px;
+    border-radius:10px;
+    transition:color .25s ease,background .25s ease,transform .2s ease;
 }
-.digital-time button:active {transform:scale(.94)}
-.digital-time button.active {color:var(--blue);background:var(--blue-bg)}
+
+.digital-time button:active {
+    transform:scale(.93);
+}
+
+.digital-time button.active {
+    color:var(--blue);
+    background:var(--blue-bg);
+}
+
 .clock {
-    width:min(78vw,350px);aspect-ratio:1;border-radius:50%;background:var(--clock-bg);
-    position:relative;touch-action:none;user-select:none;-webkit-user-select:none;
-    -webkit-user-drag:none;box-shadow:0 12px 25px var(--shadow),inset 0 2px 5px #ffffff30;
-    transition:background .25s ease,box-shadow .25s ease;
+    width:min(78vw,350px);
+    aspect-ratio:1;
+    border-radius:50%;
+    background:var(--clock-bg);
+    position:relative;
+    touch-action:none;
+    box-shadow:
+        0 12px 25px var(--shadow),
+        inset 0 2px 5px #ffffff30;
+    transition:background .3s ease,box-shadow .3s ease;
 }
+
 .clock-number {
-    position:absolute;width:34px;height:34px;margin:-17px;display:flex;
-    justify-content:center;align-items:center;border-radius:50%;font-size:17px;
-    color:var(--text);user-select:none;-webkit-user-select:none;cursor:pointer;
-    transition:background .14s ease,color .14s ease,transform .14s ease;
+    position:absolute;
+    width:34px;
+    height:34px;
+    margin:-17px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    border-radius:50%;
+    font-size:17px;
+    color:var(--text);
+    user-select:none;
+    cursor:pointer;
+    transition:
+        background .18s ease,
+        color .18s ease,
+        transform .18s ease;
 }
-.clock-number.selected {background:var(--blue);color:white;transform:scale(1.12)}
-.clock-number.hour-number {font-size:14px;width:29px;height:29px;margin:-14.5px}
+
+.clock-number.selected {
+    background:var(--blue);
+    color:white;
+    transform:scale(1.13);
+}
+
+.clock-number.hour-number {
+    font-size:14px;
+    width:29px;
+    height:29px;
+    margin:-14.5px;
+}
+
 .clock-center {
-    position:absolute;left:50%;top:50%;width:10px;height:10px;
-    background:var(--blue);border-radius:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:10px;
+    height:10px;
+    background:var(--blue);
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    z-index:3;
 }
+
 .clock-hand {
-    position:absolute;height:2px;background:var(--blue);left:50%;top:50%;
-    transform-origin:left center;z-index:2;border-radius:5px;
-    transition:transform .09s linear;will-change:transform;pointer-events:none;
+    position:absolute;
+    height:2px;
+    background:var(--blue);
+    left:50%;
+    top:50%;
+    transform-origin:left center;
+    z-index:2;
+    border-radius:5px;
+    transition:transform .12s cubic-bezier(.2,.8,.2,1);
+    will-change:transform;
 }
-.hint {margin-top:20px;color:var(--muted);font-size:13px;text-align:center}
-.result {margin-top:auto;padding-top:40px;text-align:center}
-.result-time {font-size:48px;font-weight:600;letter-spacing:3px;font-variant-numeric:tabular-nums}
-.result-text {color:var(--muted);font-size:14px;margin-top:8px}
+
+.hint {
+    margin-top:20px;
+    color:var(--muted);
+    font-size:13px;
+    text-align:center;
+}
+
+.result {
+    margin-top:auto;
+    padding-top:40px;
+    text-align:center;
+}
+
+.result-time {
+    font-size:48px;
+    font-weight:600;
+    letter-spacing:3px;
+    font-variant-numeric:tabular-nums;
+    transition:color .25s ease;
+}
+
+.result-text {
+    color:var(--muted);
+    font-size:14px;
+    margin-top:8px;
+}
+
+/* НАСТРОЙКИ */
+
 .modal-overlay {
-    position:fixed;inset:0;background:#00000065;display:flex;align-items:center;
-    justify-content:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));
-    z-index:100;opacity:0;visibility:hidden;pointer-events:none;
-    transition:opacity .2s ease,visibility .2s ease;
+    position:fixed;
+    inset:0;
+    background:#00000065;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    z-index:100;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .25s ease,visibility .25s ease;
 }
-.modal-overlay.open {opacity:1;visibility:visible;pointer-events:auto}
+
+.modal-overlay.open {
+    opacity:1;
+    visibility:visible;
+}
+
 .settings-modal {
-    width:100%;max-width:390px;max-height:min(90vh,90dvh);overflow-y:auto;
-    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--modal);
-    color:var(--text);border-radius:25px;padding:24px;
-    padding-bottom:max(24px,env(safe-area-inset-bottom));
-    transform:translateY(14px) scale(.98);transition:transform .22s ease,background .25s ease;
+    width:100%;
+    max-width:390px;
+    max-height:90vh;
+    overflow-y:auto;
+    background:var(--modal);
+    color:var(--text);
+    border-radius:25px;
+    padding:24px;
+    transform:translateY(20px) scale(.97);
+    transition:transform .3s cubic-bezier(.2,.8,.2,1);
     box-shadow:0 20px 70px #00000030;
 }
-.modal-overlay.open .settings-modal {transform:translateY(0) scale(1)}
-.modal-header {display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
-.modal-header h2 {font-size:23px}
-.close-settings {width:38px;height:38px;border:0;border-radius:50%;background:var(--panel);color:var(--text);font-size:21px}
-.settings-section {margin-bottom:25px}
-.section-title {font-size:12px;font-weight:bold;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:13px}
-.setting-row {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
-.setting-info {display:flex;flex-direction:column;gap:5px}
-.setting-name {font-size:15px;font-weight:600}
-.setting-description {font-size:12px;color:var(--muted)}
-.switch {width:49px;height:28px;background:#b8b8b8;border-radius:30px;position:relative;border:0;flex-shrink:0;transition:background .2s ease}
-.switch::after {content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:white;top:3px;left:3px;transition:transform .2s ease}
-.switch.on {background:var(--blue)}
-.switch.on::after {transform:translateX(21px)}
-.range-info {display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px}
-.range-value {color:var(--blue);font-weight:bold}
-input[type=range] {width:100%;accent-color:var(--blue);cursor:pointer;touch-action:pan-y}
-.range-setting {margin-top:18px}
-.theme-options {display:flex;gap:10px}
+
+.modal-overlay.open .settings-modal {
+    transform:translateY(0) scale(1);
+}
+
+.modal-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:25px;
+}
+
+.modal-header h2 {font-size:23px;}
+
+.close-settings {
+    width:36px;
+    height:36px;
+    border:none;
+    border-radius:50%;
+    background:var(--panel);
+    color:var(--text);
+    font-size:21px;
+}
+
+.settings-section {margin-bottom:25px;}
+
+.section-title {
+    font-size:12px;
+    font-weight:bold;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-bottom:13px;
+}
+
+.setting-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:17px;
+}
+
+.setting-info {
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
+.setting-name {
+    font-size:15px;
+    font-weight:600;
+}
+
+.setting-description {
+    font-size:12px;
+    color:var(--muted);
+}
+
+/* ПЕРЕКЛЮЧАТЕЛИ */
+
+.switch {
+    width:49px;
+    height:28px;
+    background:#b8b8b8;
+    border-radius:30px;
+    position:relative;
+    border:none;
+    flex-shrink:0;
+    transition:background .25s ease;
+}
+
+.switch::after {
+    content:"";
+    position:absolute;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    background:white;
+    top:3px;
+    left:3px;
+    transition:left .25s cubic-bezier(.2,.8,.2,1);
+}
+
+.switch.on {background:var(--blue);}
+.switch.on::after {left:24px;}
+
+/* ПОЛЗУНКИ */
+
+.range-info {
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+    font-size:14px;
+}
+
+.range-value {
+    color:var(--blue);
+    font-weight:bold;
+}
+
+input[type=range] {
+    width:100%;
+    accent-color:var(--blue);
+    cursor:pointer;
+}
+
+.range-setting {margin-top:18px;}
+
+.theme-options {
+    display:flex;
+    gap:10px;
+}
+
 .theme-option {
-    flex:1;border:2px solid transparent;background:var(--panel);color:var(--text);
-    border-radius:15px;padding:15px 5px;font-size:14px;
-    transition:border .18s ease,background .18s ease,transform .15s ease;
+    flex:1;
+    border:2px solid transparent;
+    background:var(--panel);
+    color:var(--text);
+    border-radius:15px;
+    padding:15px 5px;
+    font-size:14px;
+    transition:border .2s ease,background .2s ease,transform .2s ease;
 }
-.theme-option:active {transform:scale(.97)}
-.theme-option.active {border-color:var(--blue);background:var(--blue-bg)}
-.theme-icon {display:block;font-size:23px;margin-bottom:7px}
-.settings-footer {color:var(--muted);font-size:11px;text-align:center;margin-top:15px}
-@media(max-height:700px) {
-    .app {padding-top:max(12px,env(safe-area-inset-top))}
-    .wheel {height:200px}
-    .wheel-inner {padding:77.5px 0}
-    .wheel-highlight {top:77.5px}
-    .tabs {margin-bottom:18px}
-    .subtitle {margin-bottom:18px}
-    .result {padding-top:22px}
+
+.theme-option:active {transform:scale(.96);}
+
+.theme-option.active {
+    border-color:var(--blue);
+    background:var(--blue-bg);
 }
-@media(max-width:360px) {
-    .app {padding-left:15px;padding-right:15px}
-    .wheels {gap:12px}
-    .wheel-wrap {width:118px}
-    .digital-time {font-size:40px}
-    .clock {width:min(82vw,320px)}
+
+.theme-icon {
+    display:block;
+    font-size:23px;
+    margin-bottom:7px;
 }
+
+.settings-footer {
+    color:var(--muted);
+    font-size:11px;
+    text-align:center;
+    margin-top:15px;
+}
+
+@media(max-height:650px) {
+    .app {padding-top:15px;}
+    .wheel {height:200px;}
+    .wheel-inner {padding:77.5px 0;}
+    .wheel-highlight {top:77.5px;}
+    .settings-modal {max-height:94vh;}
+}
+
 @media(prefers-reduced-motion:reduce) {
-    *,*::before,*::after {transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
+    *,*::before,*::after {
+        transition-duration:.01ms!important;
+        animation-duration:.01ms!important;
+    }
 }
 </style>
 </head>
+
 <body>
+
 <div class="app">
+
     <div class="header">
         <h1>Выбор времени</h1>
-        <button class="settings-open" id="openSettings" aria-label="Настройки">⚙</button>
+        <button class="settings-open" id="openSettings">⚙</button>
     </div>
+
     <div class="subtitle">Барабаном или стрелкой</div>
+
     <div class="tabs">
-        <button class="active" id="wheelTab" type="button">Барабан</button>
-        <button id="clockTab" type="button">Циферблат</button>
+        <button class="active" id="wheelTab">Барабан</button>
+        <button id="clockTab">Циферблат</button>
     </div>
 
     <div class="picker active" id="wheelPicker">
         <div class="wheels">
+
             <div class="wheel-wrap">
                 <div class="wheel-highlight"></div>
-                <div class="wheel" id="hours" aria-label="Выбор часов"><div class="wheel-inner" id="hoursInner"></div></div>
+                <div class="wheel" id="hours">
+                    <div class="wheel-inner" id="hoursInner"></div>
+                </div>
                 <div class="wheel-label">Часы</div>
             </div>
+
             <div class="wheel-wrap">
                 <div class="wheel-highlight"></div>
-                <div class="wheel" id="minutes" aria-label="Выбор минут"><div class="wheel-inner" id="minutesInner"></div></div>
+                <div class="wheel" id="minutes">
+                    <div class="wheel-inner" id="minutesInner"></div>
+                </div>
                 <div class="wheel-label">Минуты</div>
             </div>
+
         </div>
     </div>
 
     <div class="picker" id="clockPicker">
         <div class="clock-panel">
+
             <div class="clock-switch">
-                <button id="selectHour" class="active" type="button">Часы</button>
-                <button id="selectMinute" type="button">Минуты</button>
+                <button id="selectHour" class="active">Часы</button>
+                <button id="selectMinute">Минуты</button>
             </div>
+
             <div class="digital-time">
-                <button id="digitalHour" class="active" type="button">18</button>
+                <button id="digitalHour" class="active">18</button>
                 :
-                <button id="digitalMinute" type="button">10</button>
+                <button id="digitalMinute">10</button>
             </div>
+
             <div class="clock" id="clock">
                 <div class="clock-hand" id="hand"></div>
                 <div class="clock-center"></div>
             </div>
-            <div class="hint" id="clockHint">Выбери час на циферблате</div>
+
+            <div class="hint" id="clockHint">
+                Выбери час на циферблате
+            </div>
+
         </div>
     </div>
 
@@ -236,328 +641,603 @@ input[type=range] {width:100%;accent-color:var(--blue);cursor:pointer;touch-acti
         <div class="result-time" id="result">18:10</div>
         <div class="result-text">Выбранное время</div>
     </div>
+
 </div>
 
-<div class="modal-overlay" id="settingsOverlay" aria-hidden="true">
-    <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+<div class="modal-overlay" id="settingsOverlay">
+
+    <div class="settings-modal">
+
         <div class="modal-header">
-            <h2 id="settingsTitle">⚙ Настройки</h2>
-            <button class="close-settings" id="closeSettings" type="button" aria-label="Закрыть">×</button>
+            <h2>⚙ Настройки</h2>
+            <button class="close-settings" id="closeSettings">×</button>
         </div>
+
         <div class="settings-section">
+
             <div class="section-title">Звук</div>
+
             <div class="setting-row">
                 <div class="setting-info">
                     <div class="setting-name">Звуковые эффекты</div>
                     <div class="setting-description">Щелчки при прокрутке</div>
                 </div>
-                <button class="switch on" id="soundSwitch" type="button" role="switch" aria-checked="true" aria-label="Звуковые эффекты"></button>
+
+                <button class="switch on" id="soundSwitch"
+                    role="switch" aria-checked="true"></button>
             </div>
+
             <div class="range-setting">
-                <div class="range-info"><span>Громкость</span><span class="range-value" id="volumeValue">60%</span></div>
-                <input type="range" id="volumeRange" min="0" max="100" value="60" aria-label="Громкость">
+                <div class="range-info">
+                    <span>Громкость</span>
+                    <span class="range-value" id="volumeValue">60%</span>
+                </div>
+
+                <input type="range" id="volumeRange"
+                    min="0" max="100" value="60">
             </div>
+
         </div>
+
         <div class="settings-section">
+
             <div class="section-title">Вибрация</div>
+
             <div class="setting-row">
                 <div class="setting-info">
                     <div class="setting-name">Тактильный отклик</div>
-                    <div class="setting-description" id="vibrationDescription">При смене цифр</div>
+                    <div class="setting-description">При смене цифр</div>
                 </div>
-                <button class="switch on" id="vibrationSwitch" type="button" role="switch" aria-checked="true" aria-label="Тактильный отклик"></button>
+
+                <button class="switch on" id="vibrationSwitch"
+                    role="switch" aria-checked="true"></button>
             </div>
+
             <div class="range-setting">
-                <div class="range-info"><span>Длительность</span><span class="range-value" id="vibrationValue">15 мс</span></div>
-                <input type="range" id="vibrationRange" min="5" max="60" step="5" value="15" aria-label="Длительность вибрации">
+                <div class="range-info">
+                    <span>Длительность</span>
+                    <span class="range-value" id="vibrationValue">15 мс</span>
+                </div>
+
+                <input type="range" id="vibrationRange"
+                    min="5" max="60" step="5" value="15">
             </div>
+
         </div>
+
         <div class="settings-section">
+
             <div class="section-title">Внешний вид</div>
+
             <div class="setting-info" style="margin-bottom:13px">
                 <div class="setting-name">Цветовая тема</div>
-                <div class="setting-description">Выбери оформление приложения</div>
+                <div class="setting-description">
+                    Выбери оформление приложения
+                </div>
             </div>
+
             <div class="theme-options">
-                <button class="theme-option active" id="lightTheme" type="button"><span class="theme-icon">☀️</span>Светлая</button>
-                <button class="theme-option" id="darkTheme" type="button"><span class="theme-icon">🌙</span>Тёмная</button>
+
+                <button class="theme-option active" id="lightTheme">
+                    <span class="theme-icon">☀️</span>
+                    Светлая
+                </button>
+
+                <button class="theme-option" id="darkTheme">
+                    <span class="theme-icon">🌙</span>
+                    Тёмная
+                </button>
+
             </div>
+
         </div>
-        <div class="settings-footer">Настройки применяются автоматически</div>
+
+        <div class="settings-footer">
+            Настройки применяются автоматически
+        </div>
+
     </div>
+
 </div>
 
 <script>
-'use strict';
 const $ = id => document.getElementById(id);
-let hour = 18, minute = 10, clockMode = 'hour';
-let soundEnabled = true, vibrationEnabled = true, volume = 60, vibrationDuration = 15;
-let audioContext = null, lastFeedbackTime = 0;
-const ITEM_HEIGHT = 45, CYCLES = 9, CENTER_CYCLE = 4;
-const wheelStates = {
-    hours:{index:CENTER_CYCLE*24+18,selectedIndex:null},
-    minutes:{index:CENTER_CYCLE*12+2,selectedIndex:null}
+
+let hour = 18;
+let minute = 10;
+let clockMode = 'hour';
+
+let soundEnabled = true;
+let vibrationEnabled = true;
+
+let volume = 60;
+let vibrationDuration = 15;
+
+let audioContext = null;
+
+const ITEM_HEIGHT = 45;
+const CYCLES = 9;
+const CENTER_CYCLE = 4;
+
+let wheelStates = {
+    hours:{index:4*24+18},
+    minutes:{index:4*12+2}
 };
+
+let lastFeedbackTime = 0;
+
 const overlay = $('settingsOverlay');
-let previousFocus = null;
 
-function updateViewportHeight() {
-    const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    document.documentElement.style.setProperty('--app-height',height+'px');
-}
-updateViewportHeight();
-window.addEventListener('resize',updateViewportHeight,{passive:true});
-if(window.visualViewport) window.visualViewport.addEventListener('resize',updateViewportHeight,{passive:true});
-
-function openSettings() {
-    previousFocus=document.activeElement;
+$('openSettings').onclick = () => {
     overlay.classList.add('open');
-    overlay.setAttribute('aria-hidden','false');
-    $('closeSettings').focus({preventScroll:true});
-}
-function closeSettings() {
+};
+
+$('closeSettings').onclick = () => {
     overlay.classList.remove('open');
-    overlay.setAttribute('aria-hidden','true');
-    if(previousFocus&&previousFocus.focus) previousFocus.focus({preventScroll:true});
-}
-$('openSettings').addEventListener('click',openSettings);
-$('closeSettings').addEventListener('click',closeSettings);
-overlay.addEventListener('click',e=>{if(e.target===overlay)closeSettings()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))closeSettings()});
+};
+
+overlay.addEventListener('click',e => {
+    if(e.target === overlay) overlay.classList.remove('open');
+});
+
+document.addEventListener('keydown',e => {
+    if(e.key === 'Escape') overlay.classList.remove('open');
+});
+
+/* ЗВУК */
 
 function unlockAudio() {
-    if(!soundEnabled||volume===0)return;
+    if(!soundEnabled || volume === 0) return;
+
     try {
-        const AudioCtx=window.AudioContext||window.webkitAudioContext;
-        if(!AudioCtx)return;
-        if(!audioContext)audioContext=new AudioCtx();
-        if(audioContext.state==='suspended') {
-            const result=audioContext.resume();
-            if(result&&typeof result.catch==='function')result.catch(()=>{});
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if(!AudioCtx) return;
+
+        if(!audioContext) audioContext = new AudioCtx();
+
+        if(audioContext.state === 'suspended') {
+            audioContext.resume();
         }
-    } catch(e){}
+    } catch(e) {}
 }
+
 function playTick() {
-    if(!soundEnabled||volume===0)return;
+    if(!soundEnabled || volume === 0) return;
+
     unlockAudio();
-    if(!audioContext||audioContext.state!=='running')return;
+
+    if(!audioContext || audioContext.state !== 'running') return;
+
     try {
-        const now=audioContext.currentTime;
-        const oscillator=audioContext.createOscillator();
-        const gain=audioContext.createGain();
-        oscillator.type='sine';
-        oscillator.frequency.setValueAtTime(850,now);
-        oscillator.frequency.exponentialRampToValueAtTime(500,now+.035);
-        gain.gain.setValueAtTime((volume/100)*.09,now);
-        gain.gain.exponentialRampToValueAtTime(.001,now+.06);
-        oscillator.connect(gain);gain.connect(audioContext.destination);
-        oscillator.start(now);oscillator.stop(now+.065);
-        oscillator.onended=()=>{oscillator.disconnect();gain.disconnect()};
-    } catch(e){}
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        osc.type = 'sine';
+
+        osc.frequency.setValueAtTime(850,audioContext.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(
+            500,audioContext.currentTime+0.035
+        );
+
+        const strength = volume/100*0.09;
+
+        gain.gain.setValueAtTime(strength,audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,audioContext.currentTime+0.06
+        );
+
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+
+        osc.start();
+        osc.stop(audioContext.currentTime+0.065);
+    } catch(e) {}
 }
+
+/* ВИБРАЦИЯ */
+
 function vibrateTick() {
-    if(!vibrationEnabled||typeof navigator.vibrate!=='function')return;
-    try{navigator.vibrate(vibrationDuration)}catch(e){}
+    if(!vibrationEnabled || !navigator.vibrate) return;
+
+    try {
+        navigator.vibrate(vibrationDuration);
+    } catch(e) {}
 }
+
+/* ОБРАТНАЯ СВЯЗЬ */
+
 function feedback() {
-    const now=performance.now();
-    if(now-lastFeedbackTime>=55){lastFeedbackTime=now;playTick()}
+    const now = performance.now();
+
+    if(now-lastFeedbackTime >= 65) {
+        lastFeedbackTime = now;
+        playTick();
+    }
 }
+
+/* ПЕРЕКЛЮЧАТЕЛИ */
+
 function setSwitch(id,enabled) {
-    $(id).classList.toggle('on',enabled);
-    $(id).setAttribute('aria-checked',String(enabled));
+    const element = $(id);
+    element.classList.toggle('on',enabled);
+    element.setAttribute('aria-checked',String(enabled));
 }
-$('soundSwitch').addEventListener('click',()=>{
-    soundEnabled=!soundEnabled;setSwitch('soundSwitch',soundEnabled);
-    if(soundEnabled){unlockAudio();playTick()}
-});
-$('vibrationSwitch').addEventListener('click',()=>{
-    vibrationEnabled=!vibrationEnabled;setSwitch('vibrationSwitch',vibrationEnabled);
-    if(vibrationEnabled)vibrateTick();
-});
-$('volumeRange').addEventListener('input',e=>{
-    volume=Number(e.target.value);$('volumeValue').textContent=volume+'%';
-});
-$('vibrationRange').addEventListener('input',e=>{
-    vibrationDuration=Number(e.target.value);$('vibrationValue').textContent=vibrationDuration+' мс';
-});
+
+$('soundSwitch').onclick = () => {
+    soundEnabled = !soundEnabled;
+    setSwitch('soundSwitch',soundEnabled);
+
+    if(soundEnabled) {
+        unlockAudio();
+        playTick();
+    }
+};
+
+$('vibrationSwitch').onclick = () => {
+    vibrationEnabled = !vibrationEnabled;
+    setSwitch('vibrationSwitch',vibrationEnabled);
+
+    if(vibrationEnabled) vibrateTick();
+};
+
+$('volumeRange').oninput = e => {
+    volume = Number(e.target.value);
+    $('volumeValue').textContent = volume+'%';
+};
+
+$('vibrationRange').oninput = e => {
+    vibrationDuration = Number(e.target.value);
+    $('vibrationValue').textContent = vibrationDuration+' мс';
+};
+
+/* ТЕМЫ */
+
 function setTheme(theme) {
-    const dark=theme==='dark';
-    document.body.classList.toggle('dark',dark);
-    $('lightTheme').classList.toggle('active',!dark);
-    $('darkTheme').classList.toggle('active',dark);
-    document.querySelector('meta[name="theme-color"]').content=dark?'#101116':'#ffffff';
+    document.body.classList.toggle('dark',theme==='dark');
+
+    $('lightTheme').classList.toggle('active',theme==='light');
+    $('darkTheme').classList.toggle('active',theme==='dark');
 }
-$('lightTheme').addEventListener('click',()=>setTheme('light'));
-$('darkTheme').addEventListener('click',()=>setTheme('dark'));
+
+$('lightTheme').onclick = () => setTheme('light');
+$('darkTheme').onclick = () => setTheme('dark');
+
+/* КОЛЁСИКИ */
 
 function createInfiniteWheel(container,count,step) {
-    const fragment=document.createDocumentFragment();
+    container.innerHTML = '';
+
+    const fragment = document.createDocumentFragment();
+
     for(let cycle=0;cycle<CYCLES;cycle++) {
         for(let i=0;i<count;i++) {
-            const item=document.createElement('div');
-            item.className='wheel-item';
-            item.textContent=String(i*step).padStart(2,'0');
-            item.dataset.index=String(cycle*count+i);
+            const item = document.createElement('div');
+
+            item.className = 'wheel-item';
+            item.textContent = String(i*step).padStart(2,'0');
+            item.dataset.index = cycle*count+i;
+
             fragment.appendChild(item);
         }
     }
-    container.replaceChildren(fragment);
+
+    container.appendChild(fragment);
 }
+
 createInfiniteWheel($('hoursInner'),24,1);
 createInfiniteWheel($('minutesInner'),12,5);
 
 function updateSelectedItem(wheel,index) {
-    const state=wheelStates[wheel.id];
-    if(state.selectedIndex===index)return;
-    if(state.selectedIndex!==null) {
-        const oldItem=wheel.querySelector('[data-index="'+state.selectedIndex+'"]');
-        if(oldItem)oldItem.classList.remove('selected');
+    const oldIndex = wheelStates[wheel.id].selectedIndex;
+
+    if(oldIndex === index) return;
+
+    if(oldIndex !== undefined) {
+        const oldItem = wheel.querySelector(
+            `[data-index="${oldIndex}"]`
+        );
+
+        if(oldItem) oldItem.classList.remove('selected');
     }
-    const newItem=wheel.querySelector('[data-index="'+index+'"]');
-    if(newItem)newItem.classList.add('selected');
-    state.selectedIndex=index;
+
+    const newItem = wheel.querySelector(
+        `[data-index="${index}"]`
+    );
+
+    if(newItem) newItem.classList.add('selected');
+
+    wheelStates[wheel.id].selectedIndex = index;
 }
+
 function setWheelValue(id,value) {
-    const wheel=$(id),count=id==='hours'?24:12;
-    const slot=id==='hours'?value:value/5;
-    const index=CENTER_CYCLE*count+slot;
-    wheel.scrollTop=index*ITEM_HEIGHT;
-    wheelStates[id].index=index;
+    const wheel = $(id);
+    const count = id==='hours'?24:12;
+    const slot = id==='hours'?value:value/5;
+
+    const index = CENTER_CYCLE*count+slot;
+
+    wheel.scrollTop = index*ITEM_HEIGHT;
+    wheelStates[id].index = index;
+
     updateSelectedItem(wheel,index);
 }
+
 function setupInfiniteWheel(id,count,step,callback) {
-    const wheel=$(id);
-    let settleTimer=0,animationFrame=0,lastIndex=-1;
-    wheel.addEventListener('pointerdown',unlockAudio,{passive:true});
-    wheel.addEventListener('touchstart',unlockAudio,{passive:true});
+    const wheel = $(id);
+
+    let timer;
+    let animationFrame = null;
+    let lastIndex = -1;
+    let pendingIndex = null;
+
+    wheel.addEventListener('pointerdown',unlockAudio);
+
     function processScroll() {
-        animationFrame=0;
-        let index=Math.round(wheel.scrollTop/ITEM_HEIGHT);
-        index=Math.max(0,Math.min(CYCLES*count-1,index));
-        if(index===lastIndex)return;
-        lastIndex=index;wheelStates[id].index=index;
+        animationFrame = null;
+
+        let index = Math.round(wheel.scrollTop/ITEM_HEIGHT);
+
+        index = Math.max(0,Math.min(CYCLES*count-1,index));
+
+        if(index === lastIndex) return;
+
+        lastIndex = index;
+        wheelStates[id].index = index;
+
         updateSelectedItem(wheel,index);
+
         callback((index%count)*step);
-        feedback();vibrateTick();
+
+        pendingIndex = index;
+
+        // Звук и вибрация при прохождении каждой новой цифры
+        feedback();
+        vibrateTick();
     }
-    wheel.addEventListener('scroll',()=>{
-        if(!animationFrame)animationFrame=requestAnimationFrame(processScroll);
-        clearTimeout(settleTimer);
-        settleTimer=setTimeout(()=>{
-            const current=Math.round(wheel.scrollTop/ITEM_HEIGHT);
-            let target=current;
-            if(current<count*2)target=current+count*4;
-            else if(current>=count*7)target=current-count*4;
-            if(target!==current) {
-                wheelStates[id].index=target;lastIndex=target;
-                wheel.scrollTop=target*ITEM_HEIGHT;updateSelectedItem(wheel,target);
+
+    wheel.addEventListener('scroll',() => {
+        if(animationFrame === null) {
+            animationFrame = requestAnimationFrame(processScroll);
+        }
+
+        clearTimeout(timer);
+
+        timer = setTimeout(() => {
+            const current = Math.round(wheel.scrollTop/ITEM_HEIGHT);
+
+            let target = current;
+
+            if(current < count*2) {
+                target = current+count*4;
+            } else if(current >= count*7) {
+                target = current-count*4;
             }
-        },160);
+
+            if(target !== current) {
+                wheelStates[id].index = target;
+                lastIndex = target;
+                pendingIndex = target;
+
+                wheel.scrollTop = target*ITEM_HEIGHT;
+
+                updateSelectedItem(wheel,target);
+            }
+        },140);
+
     },{passive:true});
 }
-setupInfiniteWheel('hours',24,1,value=>{hour=value;updateResult()});
-setupInfiniteWheel('minutes',12,5,value=>{minute=value;updateResult()});
+
+setupInfiniteWheel('hours',24,1,value => {
+    hour = value;
+    updateResult();
+});
+
+setupInfiniteWheel('minutes',12,5,value => {
+    minute = value;
+    updateResult();
+});
+
+/* РЕЗУЛЬТАТ */
 
 function updateResult() {
-    $('result').textContent=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0');
+    $('result').textContent =
+        String(hour).padStart(2,'0')+':'+
+        String(minute).padStart(2,'0');
 }
-const clock=$('clock');
+
+/* ЦИФЕРБЛАТ */
+
+const clock = $('clock');
+
 function renderClock() {
-    clock.querySelectorAll('.clock-number').forEach(el=>el.remove());
-    const isHour=clockMode==='hour',count=isHour?24:12;
-    const fragment=document.createDocumentFragment();
+    clock.querySelectorAll('.clock-number').forEach(el => el.remove());
+
+    const isHour = clockMode==='hour';
+    const count = isHour?24:12;
+
+    const fragment = document.createDocumentFragment();
+
     for(let i=0;i<count;i++) {
-        const value=isHour?i:i*5;
-        const angle=i/count*Math.PI*2-Math.PI/2;
-        const radius=isHour?43:39;
-        const number=document.createElement('div');
-        number.className='clock-number'+(isHour?' hour-number':'');
-        number.textContent=String(value).padStart(2,'0');
-        number.style.left=(50+Math.cos(angle)*radius)+'%';
-        number.style.top=(50+Math.sin(angle)*radius)+'%';
-        number.addEventListener('click',()=>{unlockAudio();chooseClockValue(value)});
+        const value = isHour?i:i*5;
+
+        const angle = i/count*Math.PI*2-Math.PI/2;
+        const radius = isHour?43:39;
+
+        const number = document.createElement('div');
+
+        number.className = 'clock-number'+
+            (isHour?' hour-number':'');
+
+        number.textContent = String(value).padStart(2,'0');
+
+        number.style.left =
+            (50+Math.cos(angle)*radius)+'%';
+
+        number.style.top =
+            (50+Math.sin(angle)*radius)+'%';
+
+        number.onclick = () => {
+            unlockAudio();
+            chooseClockValue(value);
+        };
+
         fragment.appendChild(number);
     }
-    clock.appendChild(fragment);updateClock();
+
+    clock.appendChild(fragment);
+    updateClock();
 }
+
 function chooseClockValue(value) {
-    let changed=false;
+    let changed = false;
+
     if(clockMode==='hour') {
-        if(hour!==value){hour=value;changed=true}
-    } else if(minute!==value){minute=value;changed=true}
-    if(changed){feedback();vibrateTick()}
-    updateClock();updateResult();
+        if(hour!==value) {
+            hour=value;
+            changed=true;
+        }
+    } else {
+        if(minute!==value) {
+            minute=value;
+            changed=true;
+        }
+    }
+
+    if(changed) {
+        feedback();
+        vibrateTick();
+    }
+
+    updateClock();
+    updateResult();
 }
+
 function updateClock() {
-    const isHour=clockMode==='hour',value=isHour?hour:minute;
-    $('digitalHour').textContent=String(hour).padStart(2,'0');
-    $('digitalMinute').textContent=String(minute).padStart(2,'0');
+    const isHour = clockMode==='hour';
+    const value = isHour?hour:minute;
+
+    $('digitalHour').textContent = String(hour).padStart(2,'0');
+    $('digitalMinute').textContent = String(minute).padStart(2,'0');
+
     $('digitalHour').classList.toggle('active',isHour);
     $('digitalMinute').classList.toggle('active',!isHour);
+
     $('selectHour').classList.toggle('active',isHour);
     $('selectMinute').classList.toggle('active',!isHour);
-    $('clockHint').textContent=isHour?'Выбери час от 00 до 23':'Выбери минуты от 00 до 55';
-    const count=isHour?24:12,index=isHour?value:value/5;
-    const angle=index/count*Math.PI*2-Math.PI/2;
-    const radius=clock.clientWidth*(isHour?.43:.39);
-    $('hand').style.width=radius+'px';
-    $('hand').style.transform='rotate('+angle+'rad)';
-    clock.querySelectorAll('.clock-number').forEach(el=>{
-        el.classList.toggle('selected',Number(el.textContent)===value);
+
+    $('clockHint').textContent = isHour
+        ? 'Выбери час от 00 до 23'
+        : 'Выбери минуты от 00 до 55';
+
+    const count = isHour?24:12;
+    const index = isHour?value:value/5;
+
+    const angle = index/count*Math.PI*2-Math.PI/2;
+
+    const radius = clock.clientWidth*(isHour?0.43:0.39);
+
+    $('hand').style.width = radius+'px';
+    $('hand').style.transform = `rotate(${angle}rad)`;
+
+    clock.querySelectorAll('.clock-number').forEach(el => {
+        el.classList.toggle(
+            'selected',
+            Number(el.textContent)===value
+        );
     });
 }
-function setClockMode(mode) {
-    if(clockMode===mode)return;
-    clockMode=mode;renderClock();
-}
-$('selectHour').addEventListener('click',()=>setClockMode('hour'));
-$('selectMinute').addEventListener('click',()=>setClockMode('minute'));
-$('digitalHour').addEventListener('click',()=>setClockMode('hour'));
-$('digitalMinute').addEventListener('click',()=>setClockMode('minute'));
 
-let dragging=false,lastDragValue=null;
-function selectByPointer(event) {
-    const rect=clock.getBoundingClientRect();
-    const x=event.clientX-rect.left-rect.width/2;
-    const y=event.clientY-rect.top-rect.height/2;
-    let angle=Math.atan2(y,x)+Math.PI/2;
-    if(angle<0)angle+=Math.PI*2;
-    const count=clockMode==='hour'?24:12;
-    const index=Math.round(angle/(Math.PI*2)*count)%count;
-    const value=clockMode==='hour'?index:index*5;
-    if(value!==lastDragValue){lastDragValue=value;chooseClockValue(value)}
+/* РЕЖИМЫ */
+
+function setClockMode(mode) {
+    if(clockMode===mode) return;
+
+    clockMode=mode;
+    renderClock();
 }
-clock.addEventListener('pointerdown',event=>{
-    if(event.pointerType==='mouse'&&event.button!==0)return;
-    dragging=true;lastDragValue=null;unlockAudio();
-    try{clock.setPointerCapture(event.pointerId)}catch(e){}
-    selectByPointer(event);
+
+$('selectHour').onclick = () => setClockMode('hour');
+$('selectMinute').onclick = () => setClockMode('minute');
+
+$('digitalHour').onclick = () => setClockMode('hour');
+$('digitalMinute').onclick = () => setClockMode('minute');
+
+/* ПЕРЕТАСКИВАНИЕ СТРЕЛКИ */
+
+let dragging = false;
+let lastDragValue = null;
+
+function selectByPointer(e) {
+    const rect = clock.getBoundingClientRect();
+
+    const x = e.clientX-rect.left-rect.width/2;
+    const y = e.clientY-rect.top-rect.height/2;
+
+    let angle = Math.atan2(y,x)+Math.PI/2;
+
+    if(angle<0) angle+=Math.PI*2;
+
+    const count = clockMode==='hour'?24:12;
+
+    const index = Math.round(angle/(Math.PI*2)*count)%count;
+
+    const value = clockMode==='hour'?index:index*5;
+
+    if(value!==lastDragValue) {
+        lastDragValue=value;
+        chooseClockValue(value);
+    }
+}
+
+clock.addEventListener('pointerdown',e => {
+    dragging=true;
+    lastDragValue=null;
+
+    clock.setPointerCapture(e.pointerId);
+    unlockAudio();
+    selectByPointer(e);
 });
-clock.addEventListener('pointermove',event=>{
-    if(dragging){if(event.cancelable)event.preventDefault();selectByPointer(event)}
+
+clock.addEventListener('pointermove',e => {
+    if(dragging) selectByPointer(e);
 });
-function stopDragging(){dragging=false;lastDragValue=null}
+
+function stopDragging() {
+    dragging=false;
+    lastDragValue=null;
+}
+
 clock.addEventListener('pointerup',stopDragging);
 clock.addEventListener('pointercancel',stopDragging);
-clock.addEventListener('lostpointercapture',stopDragging);
 
-$('wheelTab').addEventListener('click',()=>{
-    $('wheelTab').classList.add('active');$('clockTab').classList.remove('active');
-    $('wheelPicker').classList.add('active');$('clockPicker').classList.remove('active');
-});
-$('clockTab').addEventListener('click',()=>{
-    $('clockTab').classList.add('active');$('wheelTab').classList.remove('active');
-    $('clockPicker').classList.add('active');$('wheelPicker').classList.remove('active');
+/* ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ */
+
+$('wheelTab').onclick = () => {
+    $('wheelTab').classList.add('active');
+    $('clockTab').classList.remove('active');
+
+    $('wheelPicker').classList.add('active');
+    $('clockPicker').classList.remove('active');
+};
+
+$('clockTab').onclick = () => {
+    $('clockTab').classList.add('active');
+    $('wheelTab').classList.remove('active');
+
+    $('clockPicker').classList.add('active');
+    $('wheelPicker').classList.remove('active');
+
     renderClock();
-});
+};
+
+/* ЗАПУСК */
 
 setWheelValue('hours',hour);
 setWheelValue('minutes',minute);
+
 renderClock();
 updateResult();
-document.addEventListener('pointerdown',unlockAudio,{once:true,passive:true});
-document.addEventListener('touchstart',unlockAudio,{once:true,passive:true});
+
 </script>
 </body>
 </html>
